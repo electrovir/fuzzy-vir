@@ -174,7 +174,7 @@ export class FuzzyIndex {
     protected readonly lshIndex = new Map<string, FuzzyIndexKey>();
     protected readonly clusterBandKeys = new Map<FuzzyIndexKey, ReadonlyArray<string>>();
     /** Cluster keys in insertion order. The first entry is the oldest. */
-    public readonly clusterOrder: FuzzyIndexKey[] = [];
+    public readonly clusterOrder = new Set<FuzzyIndexKey>();
 
     constructor(userOptions: Readonly<PartialWithUndefined<FuzzyIndexOptions>> = {}) {
         const options = mergeDefinedProperties(defaultFuzzyIndexOptions, userOptions);
@@ -206,7 +206,7 @@ export class FuzzyIndex {
         const bandKeys = this.computeBandKeys(this.computeSignature(input));
         const newClusterKey = applyBrand<FuzzyIndexKey>(this.canonicalize(input));
 
-        if (this.clusterOrder.length >= this.options.maxIndexSize) {
+        if (this.clusterOrder.size >= this.options.maxIndexSize) {
             this.evictOldest();
         }
 
@@ -214,7 +214,7 @@ export class FuzzyIndex {
             this.lshIndex.set(bandKey, newClusterKey);
         });
         this.clusterBandKeys.set(newClusterKey, bandKeys);
-        this.clusterOrder.push(newClusterKey);
+        this.clusterOrder.add(newClusterKey);
 
         return newClusterKey;
     }
@@ -239,7 +239,7 @@ export class FuzzyIndex {
         const evicted = [...this.clusterOrder];
         this.lshIndex.clear();
         this.clusterBandKeys.clear();
-        this.clusterOrder.length = 0;
+        this.clusterOrder.clear();
         evicted.forEach((key) => this.options.onEvict?.(key));
     }
 
@@ -294,17 +294,14 @@ export class FuzzyIndex {
             }
         });
         this.clusterBandKeys.delete(clusterKey);
-        const orderIndex = this.clusterOrder.indexOf(clusterKey);
-        if (orderIndex >= 0) {
-            this.clusterOrder.splice(orderIndex, 1);
-        }
+        this.clusterOrder.delete(clusterKey);
         this.options.onEvict?.(clusterKey);
         return true;
     }
 
     /** Removes the oldest cluster (FIFO). Called when capacity overflows. */
     protected evictOldest(): void {
-        const evictKey = this.clusterOrder[0];
+        const evictKey = this.clusterOrder.values().next().value;
         if (evictKey != undefined) {
             this.removeCluster(evictKey);
         }

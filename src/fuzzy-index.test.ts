@@ -9,7 +9,7 @@ describe(FuzzyIndex.name, () => {
         const first = index.insert('Database query failed: id abc123 not found');
         const second = index.insert('Database query failed: id abc123 not found');
         assert.strictEquals(second, first);
-        assert.isLengthExactly(index.clusterOrder, 1);
+        assert.strictEquals(index.clusterOrder.size, 1);
     });
 
     it('groups inputs that differ only in embedded identifiers', () => {
@@ -21,7 +21,7 @@ describe(FuzzyIndex.name, () => {
             'Database query failed: id 88b14c2f9a0e3d71 not found in patient_referrals',
         );
         assert.strictEquals(variant, original);
-        assert.isLengthExactly(index.clusterOrder, 1);
+        assert.strictEquals(index.clusterOrder.size, 1);
     });
 
     it('returns distinct keys for unrelated inputs', () => {
@@ -33,13 +33,13 @@ describe(FuzzyIndex.name, () => {
             'SyntaxError: Unexpected token < in JSON at position 0 while parsing response body',
         );
         assert.notStrictEquals(parseError, networkError);
-        assert.isLengthExactly(index.clusterOrder, 2);
+        assert.strictEquals(index.clusterOrder.size, 2);
     });
 
     it('returns an empty key for empty input and does not record it', () => {
         const index = new FuzzyIndex();
         assert.strictEquals(index.insert(''), applyBrand<FuzzyIndexKey>(''));
-        assert.isLengthExactly(index.clusterOrder, 0);
+        assert.strictEquals(index.clusterOrder.size, 0);
     });
 
     it('uses the first-seen input as the canonical cluster key', () => {
@@ -53,17 +53,17 @@ describe(FuzzyIndex.name, () => {
     it('peek does not insert', () => {
         const index = new FuzzyIndex();
         assert.strictEquals(index.findKey('a never-seen input string'), undefined);
-        assert.isLengthExactly(index.clusterOrder, 0);
+        assert.strictEquals(index.clusterOrder.size, 0 satisfies number as number);
         const resolved = index.insert('a never-seen input string');
         assert.strictEquals(index.findKey('a never-seen input string'), resolved);
-        assert.isLengthExactly(index.clusterOrder, 1);
+        assert.strictEquals(index.clusterOrder.size, 1);
     });
 
     it('delete removes a cluster and reports whether one existed', () => {
         const index = new FuzzyIndex();
         const clusterKey = index.insert('some unique error pattern alpha beta');
         assert.strictEquals(index.deleteKey(clusterKey), true);
-        assert.isLengthExactly(index.clusterOrder, 0);
+        assert.strictEquals(index.clusterOrder.size, 0);
         assert.strictEquals(index.deleteKey(clusterKey), false);
     });
 
@@ -72,9 +72,9 @@ describe(FuzzyIndex.name, () => {
         index.insert('first');
         index.insert('second unrelated message gamma delta');
         index.insert('third totally different content xyz');
-        assert.isLengthExactly(index.clusterOrder, 3);
+        assert.strictEquals(index.clusterOrder.size, 3 satisfies number as number);
         index.destroy();
-        assert.isLengthExactly(index.clusterOrder, 0);
+        assert.strictEquals(index.clusterOrder.size, 0);
     });
 
     it('fires onEvict when overflowing capacity', () => {
@@ -88,7 +88,7 @@ describe(FuzzyIndex.name, () => {
         index.insert('charlie delta echo foxtrot golf hotel');
         index.insert('india juliet november oscar zulu yankee');
         assert.deepEquals(evicted, [firstKey]);
-        assert.isLengthExactly(index.clusterOrder, 3);
+        assert.strictEquals(index.clusterOrder.size, 3);
     });
 
     it('fires onEvict on explicit delete', () => {
@@ -157,8 +157,8 @@ describe(FuzzyIndex.name, () => {
         const indexA = new FuzzyIndex();
         const indexB = new FuzzyIndex();
         indexA.insert('shared looking input alpha beta gamma');
-        assert.isLengthExactly(indexA.clusterOrder, 1);
-        assert.isLengthExactly(indexB.clusterOrder, 0);
+        assert.strictEquals(indexA.clusterOrder.size, 1);
+        assert.strictEquals(indexB.clusterOrder.size, 0);
         assert.strictEquals(indexB.findKey('shared looking input alpha beta gamma'), undefined);
     });
 
@@ -166,11 +166,11 @@ describe(FuzzyIndex.name, () => {
         const index = new FuzzyIndex();
         const firstKey = index.insert('abc');
         assert.strictEquals(index.findKey('abc'), firstKey);
-        assert.isLengthExactly(index.clusterOrder, 1);
+        assert.strictEquals(index.clusterOrder.size, 1 satisfies number as number);
 
         const otherKey = index.insert('xy');
         assert.notStrictEquals(otherKey, firstKey);
-        assert.isLengthExactly(index.clusterOrder, 2);
+        assert.strictEquals(index.clusterOrder.size, 2);
     });
 
     it('returns an empty-signature key when the shingle strategy yields no shingles', () => {
@@ -180,7 +180,7 @@ describe(FuzzyIndex.name, () => {
         const firstKey = index.insert('alpha bravo charlie');
         const secondKey = index.insert('totally different content xyz');
         assert.strictEquals(secondKey, firstKey);
-        assert.isLengthExactly(index.clusterOrder, 1);
+        assert.strictEquals(index.clusterOrder.size, 1);
     });
 
     it('throws on invalid options', () => {
