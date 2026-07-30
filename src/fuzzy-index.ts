@@ -101,10 +101,7 @@ function hashShingle(shingle: string): number {
     return h >>> 0;
 }
 
-function deriveHashSeeds(
-    seed: number,
-    count: number,
-): ReadonlyArray<
+function deriveHashSeeds({seed, count}: Readonly<{seed: number; count: number}>): ReadonlyArray<
     readonly [
         seedA: number,
         seedB: number,
@@ -181,7 +178,10 @@ export class FuzzyIndex {
         validateOptions(options);
         this.options = options;
         this.signatureSize = options.bandCount * options.rowsPerBand;
-        this.hashSeeds = deriveHashSeeds(options.seed, this.signatureSize);
+        this.hashSeeds = deriveHashSeeds({
+            seed: options.seed,
+            count: this.signatureSize,
+        });
         if (options.shingle) {
             this.shingleStrategy = options.shingle;
         }
