@@ -1,6 +1,6 @@
 {
     "name": "fuzzy-vir",
-    "version": "0.0.2",
+    "version": "1.0.0",
     "description": "Fuzzy string matching via MinHash + LSH with O(1) lookup, designed for streaming use.",
     "keywords": [
         "approximate",
@@ -89,7 +89,7 @@
         "prettier-plugin-sort-json": "^4.2.0",
         "prettier-plugin-toml": "^2.0.6",
         "typedoc": "^0.28.20",
-        "typescript": "^5.9.3",
+        "typescript": "^6.0.3",
         "typescript-eslint": "8.65.0",
         "virmator": "^14.30.1"
     },
